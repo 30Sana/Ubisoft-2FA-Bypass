@@ -10,7 +10,7 @@
 
 # 🔐 Ubisoft 2FA Bypass
 
-**A writeup on how 2FA enforcement is inconsistently applied across Ubisoft's own first-party clients — allowing full authentication without a second factor, even on accounts that have it enabled.**
+**A writeup on how 2FA enforcement is inconsistently applied across Ubisoft's own first-party clients - allowing full authentication without a second factor, even on accounts that have it enabled.**
 
 </div>
 
@@ -30,7 +30,7 @@
 
 ## 🧩 Background
 
-Ubisoft has a bunch of different clients that all talk to the same login endpoint — their launcher, website, support portal, mobile app, etc. Every client sends along an **Application ID** so the server knows who's asking.
+Ubisoft has a bunch of different clients that all talk to the same login endpoint - their launcher, website, support portal, mobile app, etc. Every client sends along an **Application ID** so the server knows who's asking.
 
 What I found is that the server doesn't apply the same rules to all of them. Most clients will trigger the 2FA check if the account has it turned on. Some don't. And those that don't are Ubisoft's own first-party apps.
 
@@ -38,11 +38,11 @@ What I found is that the server doesn't apply the same rules to all of them. Mos
 
 ## 🔍 Finding It
 
-Nothing fancy here — just opened up browser dev tools on a few of Ubisoft's web properties and looked at the JavaScript that gets loaded. The Application IDs are sitting right there in the bundles.
+Nothing fancy here - just opened up browser dev tools on a few of Ubisoft's web properties and looked at the JavaScript that gets loaded. The Application IDs are sitting right there in the bundles.
 
 Once you have a list of them, you test each one against the login endpoint and see what comes back.
 
-> Some return a 2FA challenge ticket like expected. Others hand back a full session token straight away — no second factor asked — even on accounts that have an authenticator app set up.
+> Some return a 2FA challenge ticket like expected. Others hand back a full session token straight away - no second factor asked - even on accounts that have an authenticator app set up.
 
 The credentials are still validated. Wrong password still gets rejected. The 2FA step just never happens.
 
@@ -58,7 +58,7 @@ Anything that predates that enforcement, or was intentionally left out of it, ju
 
 ## 🤖 The Bot Protection Problem
 
-The endpoints that allow this are protected by **DataDome** — a bot detection service that blocks automated requests. You can't just hit them with a script directly, you'll get blocked before you even reach the login logic.
+The endpoints that allow this are protected by **DataDome** - a bot detection service that blocks automated requests. You can't just hit them with a script directly, you'll get blocked before you even reach the login logic.
 
 To get past it you need:
 - A **residential proxy** (datacenter IPs get flagged)
@@ -119,7 +119,7 @@ The 2FA setting on your account can be completely bypassed just by choosing the 
 
 ## 🛠️ The Fix
 
-Straightforward — **2FA should be enforced at the account/identity layer, not the client layer**.
+Straightforward - **2FA should be enforced at the account/identity layer, not the client layer**.
 
 The check should happen based on whether the *account* has 2FA enabled, not which *application* is making the request. Right now any first-party client that was never wired up to respect 2FA can just skip it entirely.
 
